@@ -1,0 +1,13 @@
+# Busch et al. 2015, Nature 518:542, Fig. 3c. day = days since tamoxifen (the submission's day minus 30).
+# lt_fraction and st_lt_ratio, days 16-226: values used in the submission. st_lt_sem and the day-402 row: read from the figure's vector graphics.
+# st_lt_ratio = (fraction of ST-HSCs labelled) / (fraction of HSCs labelled). fitted = 0 is held out, as in Busch et al.
+day,lt_fraction,st_lt_ratio,st_lt_sem,fitted
+16,0.004540,0.046971,0.0570,1
+44,0.009709,0.204465,0.0605,1
+67,0.011890,0.209603,0.0589,1
+107,0.013984,0.344848,0.0714,1
+131,0.009354,0.306765,0.0679,1
+161,0.014269,0.455198,0.0740,1
+188,0.012294,0.261025,0.0908,1
+226,0.009528,0.455403,0.0972,1
+402,,0.7205,0.0640,0
