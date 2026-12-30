@@ -14,6 +14,8 @@ Changes from v6
  7. `homeostatic_start` gives one starting population for every analysis; initial timers are staggered.
  8. Division times follow a truly truncated normal distribution (redrawn, not clipped, below TIME_MIN).
  9. Entering quiescence and attrition compete within one random draw per cell per day.
+10. Attrition applies in every state. Inactive cells use the active-state probability (PAA, PAB); in v6 and
+    earlier they were an absorbing state and never died, so they accumulated in the reported pool.
 Bookkeeping: founder IDs, death and differentiation recorded separately, MPPs are counted rather than stored,
 each division is logged once, and event logs are kept only when record_lineages=True.
 
@@ -202,10 +204,12 @@ def _step(pool, v, rng, ids, day, log):
     """Advance one cell type by one day. Returns the pool, the differentiated daughters and the day's totals."""
     n = len(pool["uid"])
     active, quiescent = pool["state"] == ACTIVE, pool["state"] == QUIESCENT
+    inactive = pool["state"] == INACTIVE
     pool["timer"] = pool["timer"] - active                       # the timer runs only while the cell is active
     u = rng.random(n)                                            # one draw decides between competing events
     enter = active & (u < v.enter)
-    died = (active & ~enter & (u < v.enter + v.die)) | (quiescent & (u < v.die_q))
+    died = ((active & ~enter & (u < v.enter + v.die)) | (quiescent & (u < v.die_q))
+            | (inactive & (u < v.die)))                          # inactive cells are subject to attrition too
     leave = quiescent & ~died & (u < v.die_q + v.leave)
     divide = np.flatnonzero(active & ~enter & ~died & (pool["timer"] <= 0))
     pool["state"][enter], pool["state"][leave] = QUIESCENT, ACTIVE
